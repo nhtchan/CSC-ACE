@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>CSC ACE</title>
+<meta name="claude:search" content="Nền tảng luyện thi CSCA môn Toán, giao diện tiếng Việt, câu hỏi tiếng Trung. Có trang chủ, đăng ký, đăng nhập, trang luyện tập với đề đầy đủ, luyện theo dạng và chuỗi ngày học, bài thi bấm giờ hiện từng câu, trang kết quả có biểu đồ tiến bộ và câu sai theo dạng. Nền trắng, xanh mực bút bi, ô tròn phiếu trả lời. Mock exam, quiz, practice test.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#10131c);--panel:light-dark(#fff,#181c28);--ink:light-dark(#141826,#eceef6);--soft:light-dark(#596074,#a3aabd);
+--line:light-dark(#d9dce6,#333a4c);--edge:light-dark(#858ca0,#717a92);--blue:light-dark(#1f3fc4,#8fa5ff);--onblue:light-dark(#fff,#10131c);--tint:light-dark(#e9edff,#232c50);
+--band:light-dark(#1f3fc4,#1b2a75);
+--ok:light-dark(#0d7a43,#5fd396);--okbg:light-dark(#e2f6ea,#143425);--bad:light-dark(#c4202b,#ff8d8d);--badbg:light-dark(#fdeaea,#431d22);--mid:light-dark(#b97a00,#f0c35a);
+--zh:"Be Vietnam Pro","PingFang SC","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+h1:focus{outline:none}
+h1,h2,h3,p{margin:0}
+a{color:var(--blue)}
+.num{font-variant-numeric:tabular-nums}
+.note{color:var(--soft);font-size:15px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 20px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:600;text-decoration:none}
+.btn:hover{border-color:var(--blue)}
+.btn.main{background:var(--blue);border-color:var(--blue);color:var(--onblue)}
+.btn.main:hover{filter:brightness(1.12)}
+.btn:disabled{cursor:not-allowed;background:none;border-color:var(--line);color:var(--soft);filter:none}
+.brand{font-size:22px;font-weight:700;letter-spacing:-.02em;color:var(--ink);text-decoration:none;white-space:nowrap}
+#nomath{background:var(--badbg);color:var(--bad);padding:10px 20px;font-size:15px}
+
+/* Public pages */
+#site{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;padding:16px clamp(16px,4vw,48px)}
+.bar nav{display:flex;gap:clamp(4px,2vw,24px)}
+.bar nav a{padding:10px 12px;color:var(--ink);text-decoration:none;font-weight:500;border-radius:8px}
+.bar nav a:hover{color:var(--blue)}
+.bar nav [aria-current]{color:var(--blue);font-weight:600}
+.acc{position:relative;justify-self:end}
+.acc summary,.acc>a{display:flex;align-items:center;gap:12px;min-height:44px;list-style:none;cursor:pointer;color:var(--ink);text-decoration:none;font-weight:500;border-radius:10px}
+.acc summary::-webkit-details-marker{display:none}
+.acc .who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px}
+.acc svg{flex:none;width:40px;height:40px;padding:8px;border:1.5px solid var(--ink);border-radius:50%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.menu{position:absolute;z-index:9;right:0;top:calc(100% + 8px);width:240px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:0 12px 32px #0a0d1829;display:grid;gap:8px}
+.menu p{font-size:14px;color:var(--soft);overflow-wrap:anywhere}
+.view{flex:1;display:flex;flex-direction:column}
+.hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:48px 20px 56px}
+.hero h1{font-size:clamp(40px,8.2vw,104px);line-height:1.18;font-weight:500;letter-spacing:-.045em;text-wrap:balance}
+.hero p{margin-top:20px;font-size:clamp(17px,1.6vw,20px);max-width:44ch;color:var(--soft);text-wrap:balance}
+.hero .btn{margin:32px 0 20px;min-height:56px;padding-inline:36px;font-size:18px}
+.hero .in{margin:0;font-size:16px}
+.hero .in a{display:inline-block;padding:8px 2px;font-weight:600}
+.bubbles{display:flex;justify-content:center;gap:14px;overflow:hidden;padding:24px 0;background:var(--band)}
+.bubbles span{flex:none;display:grid;gap:8px}
+.bubbles i{width:30px;height:30px;border-radius:50%;border:1.5px solid #ffffff80;color:#ffffffb8;display:grid;place-items:center;font:500 13px/1 "Be Vietnam Pro",sans-serif}
+.bubbles .f{background:#fff;border-color:#fff;color:#1b2a75;font-weight:700}
+.about{width:100%;max-width:880px;margin:0 auto;padding:clamp(32px,6vw,72px) 20px 72px}
+.about h1{font-size:clamp(32px,5vw,52px);line-height:1.22;font-weight:600;letter-spacing:-.03em;max-width:18ch}
+.about>p{margin-top:16px;max-width:62ch;font-size:18px}
+.about h2{font-size:24px;margin:48px 0 16px}
+.share{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin:0}
+.share div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px}
+.share dt{font-weight:600}.share dd{margin:0}
+.share .note{grid-column:1/-1}
+.share span{grid-column:1/-1;height:10px;margin-top:6px;border-radius:5px;background:var(--tint)}
+.share span::after{content:"";display:block;height:100%;width:var(--w);border-radius:5px;background:var(--blue)}
+.form{width:100%;max-width:540px;margin:auto;padding:32px 20px 72px;display:grid;gap:16px}
+.form h1{text-align:center;font-size:clamp(40px,6vw,60px);line-height:1.1;font-weight:500;letter-spacing:-.04em;margin-bottom:16px}
+.field label{display:block;border:1.5px solid var(--edge);border-radius:12px;padding:9px 16px 8px;background:var(--panel);font-size:14px;color:var(--soft);cursor:text}
+.field input{display:block;width:100%;height:28px;padding:0;border:0;outline:0;background:none;color:var(--ink);font-size:17px}
+.field label:focus-within{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
+.field.bad label{border-color:var(--bad)}
+.err{color:var(--bad);font-size:15px;margin-top:6px}
+.err:empty{display:none}
+.show{display:flex;align-items:center;gap:10px;min-height:32px;font-size:15px;cursor:pointer;width:fit-content}
+.show input{width:20px;height:20px;accent-color:var(--blue);margin:0}
+.form .btn{justify-self:center;min-width:180px;min-height:52px}
+.form .note,.form .in{text-align:center}
+.form .in a{display:inline-block;padding:8px 2px;font-weight:600}
+
+/* Signed-in pages */
+.app{display:grid;grid-template-columns:264px minmax(0,1fr);min-height:100vh;min-height:100dvh}
+.side{position:sticky;top:0;height:100vh;height:100dvh;overflow:auto;display:flex;flex-direction:column;gap:28px;padding:24px 20px;border-right:1px solid var(--line)}
+.side .brand{padding:8px 4px}
+.tabs{display:grid;gap:4px}
+.tabs a{padding:12px 4px;color:var(--soft);font-size:19px;font-weight:500;text-decoration:none;border-bottom:2px solid transparent}
+.tabs a:hover{color:var(--ink)}
+.tabs [aria-current]{color:var(--ink);font-weight:600;border-color:var(--blue)}
+.streak{padding:18px;border-radius:14px;background:var(--tint)}
+.streak h2{font-size:16px;font-weight:600}
+.streak strong{display:block;font-size:34px;line-height:1.25;letter-spacing:-.02em;color:var(--blue)}
+.streak ol{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:10px 0;padding:0;list-style:none;text-align:center;font-size:13px;color:var(--soft)}
+.streak li i{display:block;width:18px;height:18px;margin:2px auto 0;border-radius:50%;border:1.5px solid var(--blue)}
+.streak li.on i{background:var(--blue)}
+.streak li.now{color:var(--ink);font-weight:700}
+.streak p{font-size:14px;color:var(--soft);line-height:1.4}
+.side>[data-account]{margin-top:auto}.side .acc{justify-self:auto}
+.side .acc .menu{right:auto;left:0;top:auto;bottom:calc(100% + 8px);width:100%}
+.content{width:100%;max-width:1120px;padding:32px clamp(16px,3.4vw,44px) 72px}
+.content h1{font-size:30px;line-height:1.2;letter-spacing:-.02em;margin-bottom:18px}
+.content section+section{margin-top:44px}
+.content section>h2{font-size:26px;line-height:1.2;letter-spacing:-.015em}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:18px}
+.card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:176px;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.card h3{font-size:20px;line-height:1.3}
+.card .btn{margin-top:auto}
+.card .note{margin-bottom:12px}
+.card.off h3{color:var(--soft)}
+.card .miss{font-weight:600;color:var(--ink)}
+#resume{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-radius:14px;background:var(--tint);margin-bottom:28px}
+
+/* Test */
+.navhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;font-weight:600}
+#sheetclose,#sheetopen{display:none}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.grid button{height:38px;padding:0;border-radius:8px;border:1.5px solid var(--line);background:none;font-size:15px;font-weight:500}
+.grid button:hover{border-color:var(--blue)}
+.grid .done{background:var(--blue);border-color:var(--blue);color:var(--onblue)}
+.grid [aria-current]{outline:2.5px solid var(--ink);outline-offset:1.5px}
+.grid .ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.grid .bad{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.grid .none{border-style:dashed;border-color:var(--soft);color:var(--soft)}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:clamp(28px,6vh,64px)}
+.top p{flex:1;font-weight:600}
+#clock{font-size:22px;font-weight:700;padding:5px 14px;border-radius:10px;background:var(--tint);color:var(--blue)}
+#clock.low{background:var(--bad);color:light-dark(#fff,#10131c)}
+#question{border:0;margin:0;padding:0}
+#question h1{font-size:22px;margin-bottom:10px;color:var(--blue)}
+.ask{font:500 clamp(19px,2vw,23px)/1.75 var(--zh);overflow-x:auto;overflow-y:hidden;padding-block:1px 8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px clamp(14px,4vw,56px);margin-top:26px}
+.opt{position:relative;display:flex;align-items:center;gap:14px;min-height:72px;padding:10px 18px;border:1.5px solid var(--line);border-radius:14px;font:18px/1.6 var(--zh)}
+label.opt{cursor:pointer}
+label.opt:hover{border-color:var(--blue)}
+.opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opt>b{flex:none;width:32px;height:32px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font-size:15px;font-weight:600;color:var(--soft)}
+.opt .t{flex:1;overflow-x:auto;overflow-y:hidden;padding-block:3px 6px}
+.opt:has(input:checked){border-color:var(--blue);background:var(--tint)}
+.opt:has(input:checked)>b{background:var(--blue);border-color:var(--blue);color:var(--onblue)}
+.opt:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
+.katex{font-size:1.1em}
+.step{display:flex;justify-content:space-between;gap:12px;margin-top:36px}
+.step .btn{min-width:120px}
+
+/* Results */
+.panel{padding:24px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.content .panel+.panel{margin-top:24px}
+.phead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.phead select{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.facts{display:flex;flex-wrap:wrap;gap:10px 36px;margin:14px 0 18px}
+.facts dt{font-size:14px;color:var(--soft)}
+.facts dd{margin:0;font-size:26px;font-weight:700;line-height:1.25}
+.chart{position:relative;height:300px}
+.blank{padding:36px 20px;border:1.5px dashed var(--line);border-radius:12px;text-align:center}
+.blank b{display:block;font-size:18px;margin-bottom:4px}
+.blank p{color:var(--soft);max-width:48ch;margin-inline:auto}
+.blank .btn{margin-top:18px}
+.skills{margin:14px 0 0;padding:0;list-style:none}
+.skills>li{border-top:1px solid var(--line)}
+.skills summary{display:grid;grid-template-columns:12px minmax(0,1fr) auto 20px;align-items:center;gap:14px;min-height:64px;padding:10px 4px;cursor:pointer;list-style:none}
+.skills summary::-webkit-details-marker{display:none}
+.skills summary:hover b{color:var(--blue)}
+.skills svg{width:20px;height:20px;fill:none;stroke:var(--soft);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.skills [open]>summary svg{transform:rotate(90deg)}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--soft)}
+.dot.ok{background:var(--ok)}.dot.mid{background:var(--mid)}.dot.bad{background:var(--bad)}
+.rate{text-align:right;line-height:1.35}.rate strong{display:block}.rate small{font-size:14px;color:var(--soft)}
+.inside{padding:0 4px 16px 30px}
+.inside ul{margin:0;padding:0;list-style:none}
+.inside li{padding:10px 0;border-top:1px solid var(--line)}
+.inside li small{font-size:14px;color:var(--soft)}
+.inside .t{font:17px/1.7 var(--zh);overflow-x:auto;overflow-y:hidden;padding-bottom:6px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.log{margin:14px 0 0;padding:0;list-style:none}
+.log a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 16px;padding:12px 4px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}
+.log a:hover b{color:var(--blue)}
+.log strong{grid-row:span 2;align-self:center;font-size:18px}
+.log small{font-size:14px;color:var(--soft)}
+#more{margin-top:12px}
+
+/* Review */
+.sum{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:32px;align-items:center;padding:28px;border-radius:16px;background:var(--tint)}
+.sum h1{font-size:20px;margin:0}
+.score{font-size:clamp(60px,8vw,92px);line-height:1.1;font-weight:700;letter-spacing:-.04em;color:var(--blue)}
+.score span{font-size:.45em;color:var(--soft);letter-spacing:0}
+.sum .grid{grid-template-columns:repeat(8,minmax(0,1fr))}
+.sum .grid .none{background:var(--panel)}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:12px;font-size:14px}
+.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;border:1px solid var(--soft);vertical-align:-1px}
+.key .ok::before{background:var(--ok);border-color:var(--ok)}.key .bad::before{background:var(--bad);border-color:var(--bad)}.key .none::before{border-style:dashed}
+.late{color:var(--bad);font-weight:600}
+.filter{position:sticky;top:0;z-index:4;display:flex;flex-wrap:wrap;gap:8px;padding-block:12px;margin-top:12px;background:var(--bg);border-bottom:1px solid var(--line)}
+.filter [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.q{padding:28px 0;border-bottom:1px solid var(--line);scroll-margin-top:76px}
+.q h2{font-size:17px}
+.q .ask{font-size:18px}
+.q .opts{gap:10px;margin-top:12px}.q .opt{min-height:54px;font-size:17px;padding-block:6px}
+.state{display:inline-block;margin:0 8px;padding:2px 10px;border-radius:8px;font-size:14px;font-weight:600}
+.state.ok{background:var(--okbg);color:var(--ok)}.state.bad{background:var(--badbg);color:var(--bad)}.state.none{border:1px dashed var(--soft);color:var(--soft)}
+.q h2 small{font-size:14px;font-weight:400;color:var(--soft)}
+.opt em{flex:none;max-width:45%;font:600 14px/1.3 "Be Vietnam Pro",system-ui,sans-serif;text-align:right}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ok em{color:var(--ok)}.opt.ok>b{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}.opt.bad em{color:var(--bad)}.opt.bad>b{background:var(--bad);border-color:var(--bad);color:var(--bg)}
+
+dialog{width:min(420px,calc(100vw - 32px));border:0;border-radius:16px;padding:24px;background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:#0a0d18a6}
+dialog h2{font-size:22px;margin-bottom:8px}
+dialog .acts .btn{flex:1 1 140px}
+
+@media(max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px){
+.app{display:block;min-height:0}
+.side{position:static;height:auto;overflow:visible;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:12px 16px;border:0;border-bottom:1px solid var(--line)}
+.side>[data-account]{grid-area:1/2;margin:0}.side .acc .who{display:none}
+.side .acc .menu{left:auto;right:0;top:calc(100% + 8px);bottom:auto;width:240px}
+.tabs{grid-column:1/-1;display:flex;gap:24px}
+.streak{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 20px;padding:12px 16px;margin-bottom:6px}
+.streak strong{font-size:26px;grid-area:2/1;white-space:nowrap}.streak h2{font-size:15px;grid-area:1/1}.streak ol{grid-area:1/2/span 2;margin:0}.streak p{display:none}
+.content{padding-top:24px}
+#testside{border:0;padding-bottom:0}
+#testside #sheet{display:none;position:fixed;z-index:8;inset:auto 0 0;width:100%;padding:20px 16px max(20px,env(safe-area-inset-bottom));border-radius:20px 20px 0 0;background:var(--panel);max-height:80vh;overflow:auto;box-shadow:0 -12px 40px #0a0d1840}
+#testside #sheet.show{display:block}
+#sheet .grid{grid-template-columns:repeat(8,minmax(0,1fr))}#sheet .grid button{height:44px}
+#sheetclose,#sheetopen{display:inline-flex}
+.top{margin-bottom:28px}
+.sum{grid-template-columns:minmax(0,1fr);padding:20px}
+}
+@media(max-width:600px){
+.bar{grid-template-columns:auto 1fr auto;gap:6px;padding:10px 14px}.bar nav{justify-content:center;gap:0}.bar nav a{padding:10px 8px;font-size:15px}.bar .who{display:none}.brand{font-size:19px}
+.bubbles{gap:10px}.bubbles i{width:26px;height:26px}
+.cards{grid-template-columns:minmax(0,1fr);gap:12px}.card{min-height:0}.card .btn{margin-top:6px}
+.opts,.q .opts{grid-template-columns:minmax(0,1fr);gap:10px}.opt{min-height:58px;padding-inline:14px}
+.top{gap:8px}.top .btn{padding-inline:14px}#clock{font-size:19px;padding:5px 10px}
+.panel{padding:18px 16px}.chart{height:240px}.facts{gap:8px 14px}.facts dt{font-size:13px}.facts dd{font-size:22px}
+.skills summary{gap:2px 10px;grid-template-columns:12px minmax(0,1fr) 20px}.skills .rate{grid-area:2/2;text-align:left}.rate strong{display:inline;margin-right:8px}.skills summary svg{grid-area:1/3}.inside{padding-left:4px}
+.step{gap:8px}.step .btn{flex:1;min-width:0;padding-inline:8px}
+}
+</style>
+</head>
+<body>
+<div id="nomath" hidden>Chưa tải được công thức toán. Hãy kiểm tra kết nối mạng rồi tải lại trang.</div>
+
+<div id="site">
+  <header class="bar">
+    <a class="brand" href="#home">CSC ACE</a>
+    <nav aria-label="Trang chính"><a href="#home">Trang chủ</a><a href="#about">Giới thiệu</a></nav>
+    <div data-account style="justify-self:end"></div>
+  </header>
+
+  <main class="view" data-view="home">
+    <div class="hero">
+      <h1 tabindex="-1">Nền tảng luyện thi CSCA</h1>
+      <p>Nâng điểm Toán CSCA với đề bấm giờ, bài luyện theo dạng và thống kê những câu bạn hay sai.</p>
+      <a class="btn main" href="#signup">Bắt đầu</a>
+      <p class="in" id="homelogin">Đã có tài khoản? <a href="#login">Đăng nhập</a></p>
+    </div>
+    <div class="bubbles" id="bubbles" aria-hidden="true"></div>
+  </main>
+
+  <main class="view" data-view="about">
+    <div class="about">
+      <h1 tabindex="-1">Luyện đề, rồi sửa đúng chỗ mình sai</h1>
+      <p>CSC ACE có đề Toán CSCA đầy đủ với câu hỏi tiếng Trung và đồng hồ đếm ngược như thi thật. Sau mỗi bài, bạn xem được đáp án từng câu, dạng bài làm mất điểm và điểm số thay đổi qua thời gian.</p>
+      <h2>Một đề đầy đủ gồm những gì</h2>
+      <dl class="share" id="share"></dl>
+      <h2>Kết quả được lưu ở đâu</h2>
+      <p>Tài khoản và kết quả nằm trong trình duyệt bạn dùng để đăng ký. Chúng không chuyển sang thiết bị khác, và sẽ mất nếu bạn xóa dữ liệu trình duyệt.</p>
+    </div>
+  </main>
+
+  <main class="view" data-view="signup">
+    <form class="form" id="signup" novalidate>
+      <h1 tabindex="-1">Chào mừng bạn</h1>
+      <div class="field"><label>Email<input id="su-email" type="email" autocomplete="username" aria-describedby="su-email-e"></label><p class="err" id="su-email-e" role="alert"></p></div>
+      <div class="field"><label>Mật khẩu (ít nhất 8 ký tự)<input id="su-pass" type="password" autocomplete="new-password" aria-describedby="su-pass-e"></label><p class="err" id="su-pass-e" role="alert"></p></div>
+      <div class="field"><label>Nhập lại mật khẩu<input id="su-again" type="password" autocomplete="new-password" aria-describedby="su-again-e"></label><p class="err" id="su-again-e" role="alert"></p></div>
+      <label class="show"><input type="checkbox" data-show="signup">Hiện mật khẩu</label>
+      <button class="btn main">Tạo tài khoản</button>
+      <p class="in">Đã có tài khoản? <a href="#login">Đăng nhập</a></p>
+      <p class="note">Tài khoản chỉ lưu trong trình duyệt này. Hiện chưa lấy lại được mật khẩu, nên bạn hãy nhớ kỹ.</p>
+    </form>
+  </main>
+
+  <main class="view" data-view="login">
+    <form class="form" id="login" novalidate>
+      <h1 tabindex="-1">Chào bạn trở lại</h1>
+      <div class="field"><label>Email<input id="li-email" type="email" autocomplete="username" aria-describedby="li-email-e"></label><p class="err" id="li-email-e" role="alert"></p></div>
+      <div class="field"><label>Mật khẩu<input id="li-pass" type="password" autocomplete="current-password" aria-describedby="li-pass-e"></label><p class="err" id="li-pass-e" role="alert"></p></div>
+      <label class="show"><input type="checkbox" data-show="login">Hiện mật khẩu</label>
+      <button class="btn main">Đăng nhập</button>
+      <p class="in">Chưa có tài khoản? <a href="#signup">Đăng ký</a></p>
+    </form>
+  </main>
+</div>
+
+<div id="app" class="app" hidden>
+  <aside class="side">
+    <a class="brand" href="#practice">CSC ACE</a>
+    <nav class="tabs" aria-label="Trang chính"><a href="#practice">Luyện tập</a><a href="#results">Kết quả</a></nav>
+    <section class="streak" id="streak" aria-label="Chuỗi ngày học"></section>
+    <div data-account></div>
+  </aside>
+  <main class="content">
+    <div data-view="practice">
+      <div id="resume" hidden></div>
+      <section><h1 tabindex="-1">Đề đầy đủ</h1><div class="cards" id="tests" style="margin-top:0"></div></section>
+      <section><h2>Luyện theo dạng</h2><div class="cards" id="skillcards"></div></section>
+    </div>
+
+    <div data-view="results">
+      <h1 tabindex="-1">Kết quả</h1>
+      <p class="late" id="nosave" hidden>Trình duyệt đang chặn lưu dữ liệu. Kết quả sẽ mất khi bạn đóng trang.</p>
+      <section class="panel">
+        <div class="phead"><h2>Tiến bộ</h2><select id="period" aria-label="Khoảng thời gian"><option value="0">Tất cả</option><option value="30">30 ngày qua</option><option value="15">15 ngày qua</option></select></div>
+        <dl class="facts num" id="facts"></dl>
+        <div class="chart" id="chartbox"><canvas id="chart" role="img"></canvas></div>
+        <div class="blank" id="chartblank" hidden></div>
+        <p class="note" id="chartnote"></p>
+      </section>
+      <section class="panel">
+        <h2>Câu làm sai</h2>
+        <p class="note" id="skillnote"></p>
+        <ul class="skills" id="skills"></ul>
+        <div class="acts" id="wrongacts"></div>
+      </section>
+      <section class="panel" id="logpanel">
+        <h2>Các bài đã làm</h2>
+        <ul class="log" id="log"></ul>
+        <button class="btn" id="more"></button>
+      </section>
+    </div>
+
+    <div data-view="review">
+      <div class="sum">
+        <div>
+          <h1 tabindex="-1" id="resname"></h1>
+          <p class="note" id="when"></p>
+          <p class="late" id="late">Đã hết giờ, bài được nộp tự động.</p>
+          <p class="note" id="unsaved">Bạn chưa trả lời câu nào nên bài này không tính vào kết quả.</p>
+          <div class="score num" id="score"></div>
+          <p>câu trả lời đúng</p>
+          <dl class="facts num" id="resfacts"></dl>
+          <div class="acts"><button class="btn main" id="retry">Làm lại</button><a class="btn" href="#results">Xem kết quả</a></div>
+        </div>
+        <div>
+          <div class="grid num" id="resgrid"></div>
+          <div class="key"><span class="ok">Đúng</span><span class="bad">Sai</span><span class="none">Bỏ trống</span></div>
+        </div>
+      </div>
+      <div class="filter"><button class="btn" data-filter="all">Tất cả câu</button><button class="btn" data-filter="miss">Chỉ câu sai và bỏ trống</button></div>
+      <div id="reviewlist"></div>
+      <p id="empty" style="padding-block:40px">Không có câu nào sai hay bỏ trống.</p>
+    </div>
+  </main>
+</div>
+
+<div id="exam" class="app" data-view="test" hidden>
+  <aside class="side" id="testside">
+    <a class="brand" href="#practice">CSC ACE</a>
+    <div id="sheet">
+      <div class="navhead"><span>Đã làm <span class="count num"></span></span><button class="btn" id="sheetclose">Đóng</button></div>
+      <div class="grid num" id="navgrid"></div>
+    </div>
+  </aside>
+  <main class="content">
+    <div class="top"><p id="examname"></p><div id="clock" class="num" role="timer" aria-label="Thời gian còn lại"></div><button class="btn" id="submit">Nộp bài</button></div>
+    <fieldset id="question"></fieldset>
+    <div class="step"><button class="btn" id="prev">Câu trước</button><button class="btn num" id="sheetopen"><span class="count"></span></button><button class="btn main" id="next"></button></div>
+  </main>
+</div>
+
+<dialog id="ask" aria-labelledby="asktitle">
+  <h2 id="asktitle"></h2><p id="asktext"></p>
+  <div class="acts"><button class="btn" id="askno"></button><button class="btn main" id="askyes"></button></div>
+</dialog>
+
+<!-- DỮ LIỆU ĐỀ THI (JSON). Thêm câu vào "questions" của Đề 2, Đề 3 thì đề đó tự mở khóa.
+     Công thức toán đặt giữa hai dấu $ theo cú pháp LaTeX; trong JSON mỗi dấu \ viết thành \\.
+     "topics" là bảng dạng bài: "from" và "to" là câu đầu và câu cuối. Các đề dùng cùng "name" sẽ được cộng chung. -->
+<script type="application/json" id="data">
+[
+{"id": "de-1", "title": "Đề 1", "subject": "Toán", "durationMinutes": 60, "topics": [
+{"name": "Tập hợp & Bất đẳng thức", "from": 1, "to": 11, "note": "Giao/hợp/phần bù, tập con, bất đẳng thức bậc hai, phân thức, trị tuyệt đối"},
+{"name": "Hàm số & Giải tích", "from": 12, "to": 26, "note": "Tập xác định, tính chẵn lẻ, cực trị, lượng giác, mũ/logarit, đạo hàm, tích phân"},
+{"name": "Hình học, Đại số & Dãy số", "from": 27, "to": 39, "note": "Đường thẳng, mặt cầu, vectơ, cấp số cộng/nhân, số phức, elip, hypebol, parabol, thể tích"},
+{"name": "Xác suất & Thống kê", "from": 40, "to": 48, "note": "Xác suất cổ điển, tổ hợp, trung bình, trung vị, khoảng biến thiên, mẫu phân tầng"}
+], "questions": [
+{"id": 1, "question": "已知集合 $A=\\{x \\mid -1 \\le x < 10\\}$, 集合 $B=\\{x \\mid x \\ge 2\\}$, 则 $A \\cap B$ 等于 ( )", "options": {"A": "$\\{x \\mid -1 \\le x < 10\\}$", "B": "$\\{x \\mid x \\ge 2\\}$", "C": "$\\{x \\mid 2 \\le x < 10\\}$", "D": "$\\{x \\mid -1 \\le x < 2\\}$"}, "answer": "C"},
+{"id": 2, "question": "设全集 $U=\\mathbb{R}$, 集合 $M=\\{x \\mid -2 < x \\le 8\\}$, 则 $C_U M$ 等于 ( )", "options": {"A": "$\\{x \\mid x \\le -2 \\text{ 或 } x > 8\\}$", "B": "$\\{x \\mid x < -2 \\text{ 或 } x \\ge 8\\}$", "C": "$\\{x \\mid x \\le -2 \\text{ 或 } x \\ge 8\\}$", "D": "$\\{x \\mid x < -2 \\text{ 或 } x > 8\\}$"}, "answer": "A"},
+{"id": 3, "question": "不等式 $|2x^2 - 1| < 7$ 的解集是 ( )", "options": {"A": "$(-2, 2)$", "B": "$[0, 2]$", "C": "$(-\\infty, -2) \\cup (0, +\\infty)$", "D": "$(-\\infty, -2) \\cup [2, +\\infty)$"}, "answer": "A"},
+{"id": 4, "question": "若 $a > b > 0$, 则下列不等式中正确的是 ( )", "options": {"A": "$a^2 < b^2$", "B": "$\\frac{1}{a} > \\frac{1}{b}$", "C": "$a - b < 0$", "D": "$\\frac{a}{b} > 1$"}, "answer": "D"},
+{"id": 5, "question": "已知集合 $P=\\{1, 2, 4, 6, 8\\}$, 集合 $Q=\\{2, 3, 4, 7, 9\\}$, 则 $P \\cup Q$ 的元素个数是 ( )", "options": {"A": "$7$", "B": "$8$", "C": "$9$", "D": "$10$"}, "answer": "B"},
+{"id": 6, "question": "不等式 $x^2 - 5x + 6 \\ge 0$ 的解集是 ( )", "options": {"A": "$[2, 3]$", "B": "$(-\\infty, -3] \\cup [-2, +\\infty)$", "C": "$(-\\infty, 2] \\cup [3, +\\infty)$", "D": "$[-3, -2]$"}, "answer": "C"},
+{"id": 7, "question": "若实数 $a, b$ 满足 $a + b = 2$, 则 $ab$ 的最大值为 ( )", "options": {"A": "$1$", "B": "$2$", "C": "$4$", "D": "$8$"}, "answer": "A"},
+{"id": 8, "question": "已知集合 $A=\\{x \\mid x^2 - 12x + 27 = 0\\}$, 则集合 $A$ 的真子集的个数为 ( )", "options": {"A": "$1$", "B": "$2$", "C": "$3$", "D": "$4$"}, "answer": "C"},
+{"id": 9, "question": "不等式 $\\frac{x^2 - 1}{x + 2} \\ge 0$ 的解集是 ( )", "options": {"A": "$(-\\infty, -2]$", "B": "$(-\\infty, -1) \\cup [1, +\\infty)$", "C": "$[-2, -1)$", "D": "$(-2, -1] \\cup [1, +\\infty)$"}, "answer": "D"},
+{"id": 10, "question": "若不等式 $ax^2 + bx + c < 0$ 的解集为 $(1, 2)$, 则 $ax^2 + bx + c > 0$ 的解集为 ( )", "options": {"A": "$(-\\infty, 1) \\cup (2, +\\infty)$", "B": "$(1, 2)$", "C": "$(-\\infty, 1] \\cup [2, +\\infty)$", "D": "$[1, 2]$"}, "answer": "A"},
+{"id": 11, "question": "设集合 $A=\\{x \\in \\mathbb{Z} \\mid |x| < 2\\}$, 则集合 $A$ 的子集个数为 ( )", "options": {"A": "$2$", "B": "$4$", "C": "$6$", "D": "$8$"}, "answer": "D"},
+{"id": 12, "question": "已知 $x \\in \\mathbb{R}$, 则 $x + \\frac{1}{x}$ 的最小值为 ( )", "options": {"A": "$1$", "B": "$2$", "C": "$-2$", "D": "不存在"}, "answer": "D"},
+{"id": 13, "question": "下列函数中，是偶函数的是 ( )", "options": {"A": "$y = x^3$", "B": "$y = \\sin x$", "C": "$y = \\cos x$", "D": "$y = \\log_2 x$"}, "answer": "C"},
+{"id": 14, "question": "函数 $f(x) = \\frac{1}{\\sqrt{x - 2}}$ 的定义域是 ( )", "options": {"A": "$(2, +\\infty)$", "B": "$[2, +\\infty)$", "C": "$(-\\infty, 2)$", "D": "$(-\\infty, 2]$"}, "answer": "A"},
+{"id": 15, "question": "已知函数 $f(x) = \\begin{cases} x + 1, & x \\ge 0 \\\\ x^2, & x < 0 \\end{cases}$, 则 $f(-1) + f(5)$ 的值为 ( )", "options": {"A": "$4$", "B": "$5$", "C": "$7$", "D": "$25$"}, "answer": "C"},
+{"id": 16, "question": "若 $\\tan \\alpha = 2$, 则 $\\frac{\\sin \\alpha - \\cos \\alpha}{\\sin \\alpha + \\cos \\alpha}$ 的值为 ( )", "options": {"A": "$\\frac{3}{2}$", "B": "$-\\frac{1}{3}$", "C": "$\\frac{1}{2}$", "D": "$\\frac{1}{3}$"}, "answer": "D"},
+{"id": 17, "question": "函数 $f(x) = \\ln x$ 的导数 $f'(x)$ 是 ( )", "options": {"A": "$x$", "B": "$e^x$", "C": "$\\frac{1}{x}$", "D": "$1$"}, "answer": "C"},
+{"id": 18, "question": "$\\int_{0}^{1} (3x^2 + 1) dx$ 的值是 ( )", "options": {"A": "$1$", "B": "$2$", "C": "$3$", "D": "$4$"}, "answer": "B"},
+{"id": 19, "question": "由函数 $y = x^2 + x - 2$ 的图像和 $x$ 轴围成的平面图形的面积是 ( )", "options": {"A": "$\\frac{7}{3}$", "B": "$\\frac{9}{2}$", "C": "$\\frac{10}{3}$", "D": "$\\frac{11}{2}$"}, "answer": "B"},
+{"id": 20, "question": "设函数 $f(x) = \\log_a x \\; (a > 0, a \\neq 1)$, 若 $f(4) = 2$, 则 $f(8)$ 等于 ( )", "options": {"A": "$\\frac{3}{2}$", "B": "$2$", "C": "$3$", "D": "$4$"}, "answer": "C"},
+{"id": 21, "question": "函数 $f(x) = \\sin x$ 的最小正周期是 ( )", "options": {"A": "$\\pi$", "B": "$4\\pi$", "C": "$\\frac{\\pi}{2}$", "D": "$2\\pi$"}, "answer": "D"},
+{"id": 22, "question": "函数 $y = -\\cos(2x - \\frac{\\pi}{3})$ 的值域是 ( )", "options": {"A": "$[0, 1]$", "B": "$[-1, 1]$", "C": "$[-2, 2]$", "D": "$(-\\infty, +\\infty)$"}, "answer": "B"},
+{"id": 23, "question": "已知函数 $f(x)$ 是定义在 $\\mathbb{R}$ 上的奇函数，当 $x > 0$ 时，$f(x) = 2x^2 + 1$, 则 $f(-1)$ 等于 ( )", "options": {"A": "$-3$", "B": "$1$", "C": "$-1$", "D": "$3$"}, "answer": "A"},
+{"id": 24, "question": "函数 $y = 2^x$ 的值域是 ( )", "options": {"A": "$(0, +\\infty)$", "B": "$[0, +\\infty)$", "C": "$\\mathbb{R}$", "D": "$(-\\infty, 0)$"}, "answer": "A"},
+{"id": 25, "question": "已知函数 $f(x) = x^2 - 2x + m$ 在区间 $[1, +\\infty)$ 上有最小值 $-1$, 则 $m$ 的值为 ( )", "options": {"A": "$-1$", "B": "$0$", "C": "$1$", "D": "$2$"}, "answer": "B"},
+{"id": 26, "question": "函数 $f(x) = \\sin x$ 在区间 $[0, \\pi]$ 上的最大值和最小值分别为 ( )", "options": {"A": "$1, -1$", "B": "$0, -1$", "C": "$1, 0$", "D": "$0, 1$"}, "answer": "C"},
+{"id": 27, "question": "经过点 $(1, -2)$ 且斜率为 $3$ 的直线方程是 ( )", "options": {"A": "$y = 3x + 5$", "B": "$y = 3x + 1$", "C": "$y = 3x - 1$", "D": "$y = 3x - 5$"}, "answer": "D"},
+{"id": 28, "question": "空间两直线的位置关系有 ( )", "options": {"A": "相交、平行", "B": "相交、平行、异面", "C": "相交、异面", "D": "平行、异面"}, "answer": "B"},
+{"id": 29, "question": "若向量 $\\vec{a} = (5, 1)$, $\\vec{b} = (-2, 2k)$ 且 $\\vec{a} \\perp \\vec{b}$, 则 $k$ 的值为 ( )", "options": {"A": "$-10$", "B": "$10$", "C": "$5$", "D": "$-5$"}, "answer": "C"},
+{"id": 30, "question": "已知球的方程为 $(x - 1)^2 + (y + 3)^2 + (z - 5)^2 = 9$, 则圆心坐标和半径分别为 ( )", "options": {"A": "$(-1, 3, -5), 3$", "B": "$(-1, 3, -5), 9$", "C": "$(1, -3, 5), 9$", "D": "$(1, -3, 5), 3$"}, "answer": "D"},
+{"id": 31, "question": "在等差数列 $\\{a_n\\}$ 中，已知 $a_1 = 2$, $a_3 = 8$, 则 $a_5$ 等于 ( )", "options": {"A": "$8$", "B": "$14$", "C": "$16$", "D": "$32$"}, "answer": "B"},
+{"id": 32, "question": "在等比数列 $\\{a_n\\}$ 中，已知 $a_1 = 1$, $a_3 = 4$, 则 $a_6$ 等于 ( )", "options": {"A": "$10$", "B": "$16$", "C": "$32$", "D": "$64$"}, "answer": "C"},
+{"id": 33, "question": "过点 $(0, 0)$ 和 $(4, 0)$ 的圆的方程可能为 ( )", "options": {"A": "$(x - 2)^2 + y^2 = 4$", "B": "$(x - 2)^2 + y^2 = 16$", "C": "$(x - 2)^2 + (y - 2)^2 = 4$", "D": "$(x - 2)^2 + (y - 2)^2 = 16$"}, "answer": "A"},
+{"id": 34, "question": "若直线 $L_1: y = 2x + 1$ 和直线 $L_2: y = kx - 3$ 互相平行，则 $k$ 的值为 ( )", "options": {"A": "$-\\frac{1}{2}$", "B": "$-2$", "C": "$\\frac{1}{2}$", "D": "$2$"}, "answer": "D"},
+{"id": 35, "question": "若复数 $(a + i)(1 - i)$ 是纯虚数，则实数 $a$ 的值为 ( )", "options": {"A": "$-1$", "B": "$0$", "C": "$1$", "D": "$2$"}, "answer": "A"},
+{"id": 36, "question": "已知椭圆的两个焦点坐标分别为 $F_1(-3, 0)$ 和 $F_2(3, 0)$, 且过点 $P(5, 0)$, 则该椭圆的标准方程是 ( )", "options": {"A": "$\\frac{x^2}{16} + \\frac{y^2}{25} = 1$", "B": "$\\frac{x^2}{25} + \\frac{y^2}{16} = 1$", "C": "$\\frac{x^2}{9} + \\frac{y^2}{25} = 1$", "D": "$\\frac{x^2}{25} + \\frac{y^2}{9} = 1$"}, "answer": "B"},
+{"id": 37, "question": "双曲线 $\\frac{x^2}{16} - \\frac{y^2}{9} = 1$ 的渐近线方程是 ( )", "options": {"A": "$y = \\pm \\frac{4}{3}x$", "B": "$y = \\pm \\frac{3}{4}x$", "C": "$y = \\pm \\frac{9}{16}x$", "D": "$y = \\pm \\frac{16}{9}x$"}, "answer": "B"},
+{"id": 38, "question": "已知一个棱锥的底面积为 $S$, 高为 $h$, 则该棱锥的体积 $V$ 的计算公式是 ( )", "options": {"A": "$V = Sh$", "B": "$V = \\frac{1}{2}Sh$", "C": "$V = \\frac{1}{3}Sh$", "D": "$V = \\frac{1}{6}Sh$"}, "answer": "C"},
+{"id": 39, "question": "抛物线 $y = 4x^2$ 的焦点坐标是 ( )", "options": {"A": "$(0, \\frac{1}{4})$", "B": "$(\\frac{1}{16}, 0)$", "C": "$(0, \\frac{1}{16})$", "D": "$(\\frac{1}{4}, 0)$"}, "answer": "C"},
+{"id": 40, "question": "某班有40名学生，其中25名男生，15名女生。现从中随机抽取一名学生，抽到女生的概率是 ( )", "options": {"A": "$\\frac{3}{8}$", "B": "$\\frac{5}{8}$", "C": "$\\frac{1}{2}$", "D": "$\\frac{1}{4}$"}, "answer": "A"},
+{"id": 41, "question": "从3名男生和5名女生中，随机选出3名学生参加一项活动，恰好选中1名男生和2名女生的概率是 ( )", "options": {"A": "$\\frac{15}{56}$", "B": "$\\frac{5}{14}$", "C": "$\\frac{13}{56}$", "D": "$\\frac{15}{28}$"}, "answer": "D"},
+{"id": 42, "question": "某次考试中，5名学生的数学成绩（单位：分）分别是80, 96, 98, 92, 84。则这组数据的平均数是 ( )", "options": {"A": "$88$", "B": "$90$", "C": "$92$", "D": "$96$"}, "answer": "B"},
+{"id": 43, "question": "某班级10名学生的体重（单位：kg）如下：50, 52, 55, 58, 60, 60, 62, 65, 68, 70。则这组数据的中位数是 ( )", "options": {"A": "$59$", "B": "$60$", "C": "$61$", "D": "$62$"}, "answer": "B"},
+{"id": 44, "question": "某工厂生产一种零件，合格率为98%。现随机抽取100个零件，估计其中合格品的个数是 ( )", "options": {"A": "$90$", "B": "$95$", "C": "$98$", "D": "$100$"}, "answer": "C"},
+{"id": 45, "question": "盒子里有3个红球、2个白球和4个蓝球，从中随机抽取3个球，抽到的球颜色不同的概率是 ( )", "options": {"A": "$\\frac{1}{14}$", "B": "$\\frac{3}{14}$", "C": "$\\frac{1}{7}$", "D": "$\\frac{2}{7}$"}, "answer": "D"},
+{"id": 46, "question": "在一组数据中，如果最大值是100，最小值是60，那么极差是 ( )", "options": {"A": "$20$", "B": "$40$", "C": "$60$", "D": "$160$"}, "answer": "B"},
+{"id": 47, "question": "两个事件A和B互斥，且 $P(A) = 0.3$, $P(B) = 0.5$, 则 $P(A \\cup B)$ 等于 ( )", "options": {"A": "$0.15$", "B": "$0.2$", "C": "$0.8$", "D": "$0.7$"}, "answer": "C"},
+{"id": 48, "question": "某学校有高一、高二、高三年级，学生人数分别为400, 300, 200。现采用分层抽样的方法从全校抽取90名学生进行调查，则高三年级应抽取的人数是 ( )", "options": {"A": "$20$", "B": "$30$", "C": "$40$", "D": "$90$"}, "answer": "A"}
+]},
+{"id": "de-2", "title": "Đề 2", "subject": "", "durationMinutes": 60, "topics": [], "questions": []},
+{"id": "de-3", "title": "Đề 3", "subject": "", "durationMinutes": 60, "topics": [], "questions": []}
+]
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script>
+{
+const EXAMS = JSON.parse(document.getElementById('data').textContent);
+const L = ['A', 'B', 'C', 'D'], LOW = 5 * 60, MAX = 48, DAY = 864e5;
+const $ = id => document.getElementById(id), all = s => document.querySelectorAll(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const math = s => s.split('$').map((p, i) => i % 2 && window.katex
+  ? katex.renderToString('\\displaystyle ' + p, {throwOnError: false, strict: false}) : esc(p)).join('');
+const two = n => String(n).padStart(2, '0');
+const mmss = s => two(Math.floor(s / 60)) + ':' + two(s % 60);
+const plural = (n, w) => `${n} ${w}`;
+const num = n => n.toLocaleString('vi-VN', {maximumFractionDigits: 1});
+const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 : 0;
+const shortDay = t => { const d = new Date(t); return two(d.getDate()) + '/' + two(d.getMonth() + 1); };
+const when = t => `${new Date(t).toLocaleDateString('vi-VN', {day: '2-digit', month: '2-digit', year: 'numeric'})} lúc ${two(new Date(t).getHours())}:${two(new Date(t).getMinutes())}`;
+const minutes = n => Math.ceil(n * 1.25); // same pace as a full test: 48 questions in 60 minutes
+
+/* ---------- Storage: falls back to memory when the browser blocks it ---------- */
+const memory = {}; let canSave = true;
+const get = k => { try { const v = localStorage.getItem(k); if (v !== null) return JSON.parse(v); } catch {} return memory[k] ?? null; };
+const put = (k, v) => { memory[k] = v; try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch { canSave = false; } };
+const ACCOUNTS = 'cscace-accounts-v1', USER = 'cscace-user-v1';
+const logKey = () => 'cscace-log-v1:' + user, curKey = () => 'cscace-test-v1:' + user;
+
+/* ---------- Accounts: this browser only, password kept as a salted hash ---------- */
+let user = get(USER);
+if (user && !get(ACCOUNTS)?.[user]) user = null;
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+async function hash(pass, salt) {
+  const enc = new TextEncoder(), key = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode(salt), iterations: 200000}, key, 256));
+}
+function fail(id, text) {
+  $(id + '-e').textContent = text;
+  $(id).closest('.field').classList.toggle('bad', !!text);
+  text ? $(id).setAttribute('aria-invalid', 'true') : $(id).removeAttribute('aria-invalid');
+  return !!text;
+}
+function check(rules) { // shows every error, focuses the first
+  const bad = rules.filter(([id, text]) => fail(id, text));
+  if (bad.length) $(bad[0][0]).focus();
+  return !bad.length;
+}
+const emailOf = id => $(id).value.trim().toLowerCase();
+const emailError = e => /^\S+@\S+\.\S+$/.test(e) ? '' : 'Nhập email theo dạng ten@example.com.';
+function signIn(email, form) {
+  user = email; put(USER, user); form.reset(); form.querySelectorAll('input[type=text]').forEach(i => i.type = 'password');
+  location.hash = 'practice';
+}
+$('signup').onsubmit = async e => {
+  e.preventDefault();
+  const email = emailOf('su-email'), pass = $('su-pass').value, accounts = get(ACCOUNTS) || {}, form = e.target;
+  if (!check([
+    ['su-email', emailError(email) || (Object.hasOwn(accounts, email) ? 'Email này đã có tài khoản. Bạn hãy đăng nhập.' : '')],
+    ['su-pass', pass.length < 8 ? 'Mật khẩu cần ít nhất 8 ký tự.' : ''],
+    ['su-again', $('su-again').value !== pass ? 'Hai mật khẩu chưa khớp nhau.' : !pass ? 'Nhập lại mật khẩu lần nữa.' : '']])) return;
+  if (!window.crypto?.subtle) return fail('su-email', 'Trang cần mở qua địa chỉ an toàn (https) để tạo tài khoản.');
+  const btn = form.querySelector('button'); btn.disabled = true;
+  try {
+    const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
+    const first = !Object.keys(accounts).length;
+    put(ACCOUNTS, {...accounts, [email]: {salt, hash: await hash(pass, salt)}});
+    // Results saved by the earlier version of this page go to the first account
+    const old = get('csca-lich-su-v1');
+    if (first && Array.isArray(old)) put('cscace-log-v1:' + email, old);
+    signIn(email, form);
+  } finally { btn.disabled = false; }
+};
+$('login').onsubmit = async e => {
+  e.preventDefault();
+  const email = emailOf('li-email'), pass = $('li-pass').value, accounts = get(ACCOUNTS) || {}, form = e.target;
+  const acc = Object.hasOwn(accounts, email) ? accounts[email] : null;
+  if (!check([['li-email', emailError(email) || (acc ? '' : 'Trình duyệt này chưa có tài khoản với email đó. Bạn hãy đăng ký trước.')], ['li-pass', pass ? '' : 'Nhập mật khẩu của bạn.']])) return;
+  const btn = form.querySelector('button'); btn.disabled = true;
+  try { if (await hash(pass, acc.salt) !== acc.hash) check([['li-pass', 'Mật khẩu chưa đúng. Bạn thử lại nhé.']]); else signIn(email, form); }
+  finally { btn.disabled = false; }
+};
+all('.form').forEach(f => f.addEventListener('input', e => { if ($(e.target.id + '-e')) fail(e.target.id, ''); }));
+all('[data-show]').forEach(c => c.onchange = () => $(c.dataset.show).querySelectorAll('[autocomplete*=password]').forEach(i => i.type = c.checked ? 'text' : 'password'));
+
+/* ---------- Tests and history ---------- */
+// A finished test: {exam, start, end, auto, answers}; practice adds {mode, topic, items: [[test id, question id]]}
+const topicOf = (e, id) => e.topics?.find(t => id >= t.from && id <= t.to)?.name || 'Chưa phân loại';
+const withSource = (e, q, n) => ({...q, id: n, ref: e.id + '#' + q.id, src: `${e.title}, câu ${q.id}`, topic: topicOf(e, q.id)});
+const titleOf = (s, questions) => s.mode === 'skill' ? questions[0].topic : s.mode === 'wrong' ? 'Luyện câu sai' : 'Luyện hai dạng yếu nhất';
+function getExam(s) {
+  if (!s.items) {
+    const e = EXAMS.find(e => e.id === s.exam);
+    return e?.questions.length ? {...e, questions: e.questions.map(q => withSource(e, q, q.id))} : null;
+  }
+  const questions = s.items.map(([eid, id], i) => {
+    const e = EXAMS.find(e => e.id === eid), q = e?.questions.find(q => q.id === id);
+    return q && withSource(e, q, i + 1);
+  }).filter(Boolean);
+  return questions.length ? {id: 'practice', title: titleOf(s, questions), questions, durationMinutes: minutes(s.items.length)} : null;
+}
+const verdict = (q, s) => !s.answers[q.id] ? 'none' : s.answers[q.id] === q.answer ? 'ok' : 'bad';
+const readLog = () => { const a = get(logKey()); return Array.isArray(a) ? a.filter(r => r?.start && r.answers && getExam(r)) : []; };
+const result = r => { const qs = getExam(r).questions, ok = qs.filter(q => verdict(q, r) === 'ok').length; return {ok, all: qs.length, score: pct(ok, qs.length)}; };
+
+function summary() {
+  const log = readLog(), qmap = new Map(), tmap = new Map();
+  const skill = (name, note = '') => { if (!tmap.has(name)) tmap.set(name, {name, note, bad: 0, ok: 0, none: 0, qs: []}); return tmap.get(name); };
+  EXAMS.forEach(e => e.topics?.forEach(t => skill(t.name, t.note)));
+  for (const r of log) for (const q of getExam(r).questions) {
+    const v = verdict(q, r), t = skill(q.topic);
+    t[v]++;
+    if (!qmap.has(q.ref)) { const x = {ref: q.ref, q, bad: 0, last: ''}; qmap.set(q.ref, x); t.qs.push(x); }
+    const x = qmap.get(q.ref);
+    if (v === 'bad') x.bad++;
+    if (v !== 'none') x.last = v;
+  }
+  const listed = [...tmap.values()].map(t => ({...t, done: t.ok + t.bad, rate: pct(t.bad, t.ok + t.bad)}));
+  const skills = [...listed].sort((a, b) => b.bad - a.bad || b.rate - a.rate);
+  return {log, listed, skills, wrong: [...qmap.values()].filter(x => x.bad), top: skills.filter(t => t.bad).slice(0, 2)};
+}
+
+const bank = EXAMS.flatMap(e => e.questions.map(q => withSource(e, q, q.id)));
+function practiceItems(mode, topic, sum) {
+  const seen = new Map(sum.wrong.map(x => [x.ref, x.bad + (x.last === 'bad' ? 1000 : 0)])); // still wrong last time comes first
+  const names = mode === 'skill' ? [topic] : sum.top.map(t => t.name);
+  const pick = bank.filter(q => mode === 'wrong' ? seen.has(q.ref) : names.includes(q.topic))
+    .sort((a, b) => (seen.get(b.ref) || 0) - (seen.get(a.ref) || 0)).slice(0, MAX);
+  return bank.filter(q => pick.includes(q)).map(q => { const i = q.ref.lastIndexOf('#'); return [q.ref.slice(0, i), +q.ref.slice(i + 1)]; });
+}
+
+/* ---------- Running test ---------- */
+let cur, exam, ticker, unsaved, shown, filter = 'all', yes;
+const saveCur = () => put(curKey(), cur);
+const deadline = () => cur.start + exam.durationMinutes * 60000;
+const loadCur = () => { cur = user ? get(curKey()) : null; exam = cur && getExam(cur); if (!exam) cur = null; };
+
+function ask(title, text, no, ok, run) {
+  $('asktitle').textContent = title; $('asktext').textContent = text; $('askno').textContent = no; $('askyes').textContent = ok; yes = run;
+  $('ask').showModal();
+}
+function begin(spec) {
+  const go = () => { cur = {...spec, start: Date.now(), answers: {}, at: 0}; exam = getExam(cur); saveCur(); location.hash === '#test' ? route() : location.hash = 'test'; };
+  loadCur();
+  cur ? ask('Bắt đầu bài mới?', `Bài "${exam.title}" vẫn đang chạy. Nếu bắt đầu bài mới, các câu đã trả lời ở bài đó sẽ mất.`, 'Giữ bài cũ', 'Làm bài mới', go) : go();
+}
+const startPractice = (mode, topic) => { const items = practiceItems(mode, topic, summary()); if (items.length) begin({exam: 'practice', mode, topic, items}); };
+
+function drawTest() {
+  $('examname').textContent = exam.title;
+  $('navgrid').innerHTML = exam.questions.map((q, i) => `<button data-at="${i}">${q.id}</button>`).join('');
+  drawQuestion();
+}
+function drawQuestion() {
+  const q = exam.questions[cur.at] || exam.questions[cur.at = 0];
+  $('question').setAttribute('aria-label', 'Câu ' + q.id);
+  $('question').innerHTML = `<h1 tabindex="-1">Câu ${q.id}</h1><div class="ask" lang="zh-Hans">${math(q.question)}</div>
+    <div class="opts">${L.map(k => `<label class="opt"><input type="radio" name="answer" id="opt-${k}" value="${k}"${cur.answers[q.id] === k ? ' checked' : ''}><b>${k}</b><span class="t" lang="zh-Hans">${math(q.options[k])}</span></label>`).join('')}</div>`;
+  $('prev').disabled = !cur.at;
+  $('next').textContent = cur.at === exam.questions.length - 1 ? 'Nộp bài' : 'Câu sau';
+  mark();
+}
+function mark() {
+  exam.questions.forEach((q, i) => {
+    const b = $('navgrid').children[i], a = cur.answers[q.id];
+    b.classList.toggle('done', !!a);
+    i === cur.at ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current');
+    b.setAttribute('aria-label', `Câu ${q.id}, ${a ? 'đã chọn ' + a : 'chưa làm'}`);
+  });
+  const t = `${Object.keys(cur.answers).length}/${exam.questions.length}`;
+  all('.count').forEach(e => e.textContent = t);
+}
+function goTo(i) {
+  cur.at = i; saveCur(); drawQuestion(); $('sheet').classList.remove('show'); scrollTo(0, 0);
+  $('question').querySelector('h1').focus({preventScroll: true});
+}
+function tick() { // uses the real clock, so it stays right when the tab sleeps
+  const left = Math.ceil((deadline() - Date.now()) / 1000);
+  if (left <= 0) return finish(true);
+  $('clock').textContent = mmss(left);
+  $('clock').classList.toggle('low', left < LOW);
+  if ($('left')) $('left').textContent = mmss(left);
+}
+function finish(auto) {
+  if ($('ask').open) $('ask').close();
+  clearInterval(ticker);
+  const now = Date.now(), {at, ...rec} = cur;
+  Object.assign(rec, {end: Math.min(now, deadline()), auto: auto || now >= deadline()});
+  if (Object.keys(rec.answers).length) put(logKey(), [...readLog().filter(r => r.start !== rec.start), rec].sort((a, b) => a.start - b.start));
+  else unsaved = rec;
+  cur = null; saveCur(); filter = 'all';
+  location.hash = 'review-' + rec.start;
+}
+const submit = () => {
+  const blank = exam.questions.length - Object.keys(cur.answers).length;
+  ask('Nộp bài?', (blank ? `Bạn còn ${blank} câu bỏ trống. ` : 'Bạn đã trả lời đủ các câu. ') + 'Sau khi nộp sẽ không sửa được đáp án.', 'Làm tiếp', 'Nộp bài', () => finish(false));
+};
+
+/* ---------- Pages ---------- */
+const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>';
+function drawAccount() {
+  all('[data-account]').forEach(el => el.innerHTML = `<div class="acc">${user
+    ? `<details><summary aria-label="Tài khoản, ${esc(user)}">${el.closest('.side') ? ICON + `<span class="who">${esc(user)}</span>` : `<span class="who">${esc(user)}</span>` + ICON}</summary><div class="menu"><p>${esc(user)}</p>${el.closest('.side') ? '' : '<a class="btn" href="#practice">Vào luyện tập</a>'}<button class="btn" data-logout>Đăng xuất</button></div></details>`
+    : `<a href="#login" aria-label="Đăng nhập"><span class="who">Đăng nhập</span>${ICON}</a>`}</div>`);
+  $('homelogin').hidden = !!user;
+  document.querySelector('.hero .btn').href = user ? '#practice' : '#signup';
+}
+
+const dayStart = t => new Date(t).setHours(0, 0, 0, 0);
+const shift = (t, n) => { const d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); }; // safe across clock changes
+function drawStreak(log) {
+  const days = new Set(log.map(r => dayStart(r.end || r.start))), today = dayStart(Date.now());
+  let n = 0, d = days.has(today) ? today : shift(today, -1);
+  while (days.has(d)) { n++; d = shift(d, -1); }
+  const monday = shift(today, -((new Date(today).getDay() + 6) % 7));
+  $('streak').innerHTML = `<h2>Chuỗi ngày học</h2><strong class="num">${plural(n, 'ngày')}</strong><ol>${[['T2', 'Thứ hai'], ['T3', 'Thứ ba'], ['T4', 'Thứ tư'], ['T5', 'Thứ năm'], ['T6', 'Thứ sáu'], ['T7', 'Thứ bảy'], ['CN', 'Chủ nhật']].map((w, i) => {
+    const t = shift(monday, i), on = days.has(t);
+    return `<li class="${on ? 'on' : ''}${t === today ? ' now' : ''}" aria-label="${w[1]}, ${on ? 'có làm bài' : 'chưa làm bài'}">${w[0]}<i></i></li>`; }).join('')}</ol>
+    <p>${days.has(today) ? 'Hôm nay bạn đã làm bài.' : n ? 'Nộp một bài hôm nay để giữ chuỗi.' : 'Nộp một bài hôm nay để bắt đầu chuỗi.'}</p>`;
+}
+
+function drawPractice(sum) {
+  $('resume').hidden = !cur;
+  if (cur) $('resume').innerHTML = `<p><b>${esc(exam.title)}</b> đang chạy, còn <span class="num" id="left"></span>.</p><a class="btn main" href="#test">Làm tiếp</a>`;
+  $('tests').innerHTML = EXAMS.map(e => {
+    if (!e.questions.length) return `<article class="card off"><h3>${esc(e.title)}</h3><p class="note">Đang cập nhật</p></article>`;
+    const mine = sum.log.filter(r => !r.items && r.exam === e.id).map(result), best = mine.length ? Math.max(...mine.map(x => x.ok)) : null;
+    return `<article class="card"><h3>${esc(e.title)}</h3><p class="note">${esc(e.subject)}, ${e.questions.length} câu, ${e.durationMinutes} phút${best === null ? '' : `<br><span class="miss">Cao nhất ${best}/${e.questions.length}</span>`}</p><button class="btn main" data-exam="${e.id}" aria-label="Làm ${esc(e.title)}">Làm bài</button></article>`;
+  }).join('');
+  const size = (m, t) => { const n = practiceItems(m, t, sum).length; return `${n} câu, ${minutes(n)} phút`; };
+  const card = (title, text, attr, off) => `<article class="card${off ? ' off' : ''}"><h3>${esc(title)}</h3><p class="note">${text}</p><button class="btn" ${attr} aria-label="Luyện ${esc(title)}"${off ? ' disabled' : ''}>Luyện</button></article>`;
+  const none = sum.log.length ? 'Bạn chưa sai câu nào.' : 'Làm xong một đề để mở mục này.';
+  $('skillcards').innerHTML = sum.listed.filter(t => bank.some(q => q.topic === t.name)).map(t =>
+      card(t.name, size('skill', t.name) + (t.done ? `<br><span class="miss">Đã sai ${num(t.rate)}%</span>` : ''), `data-skill="${esc(t.name)}"`)).join('')
+    + card('Câu làm sai', sum.wrong.length ? size('wrong') + '<br>Tất cả câu bạn từng làm sai' : none, 'data-mode="wrong"', !sum.wrong.length)
+    + card('Hai dạng yếu nhất', sum.top.length ? size('topics') + '<br>' + esc(sum.top.map(t => t.name).join(' và ')) : none, 'data-mode="topics"', !sum.top.length);
+}
+
+let chart, period = 0, fullLog = false;
+function drawResults(sum) {
+  $('nosave').hidden = canSave;
+  $('skillnote').textContent = sum.log.length ? 'Dạng sai nhiều nhất xếp trước, không tính câu bỏ trống. Mở từng dạng để xem câu đã sai.' : 'Câu sai sẽ được xếp theo dạng ở đây sau khi bạn nộp bài đầu tiên.';
+  $('skills').innerHTML = !sum.log.length ? '' : sum.skills.map(t => {
+    const tone = !t.done ? '' : t.rate >= 40 ? 'bad' : t.rate >= 20 ? 'mid' : 'ok', bad = t.qs.filter(x => x.bad).sort((a, b) => b.bad - a.bad);
+    return `<li><details><summary><span class="dot ${tone}"></span><b>${esc(t.name)}</b><span class="rate num">${t.done ? `<strong>${t.bad} lượt sai</strong><small>${num(t.rate)}% trong ${t.done} câu</small>` : '<small>Chưa có dữ liệu</small>'}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></summary>
+      <div class="inside">${bad.length ? `<ul>${bad.map(x => `<li><small>${esc(x.q.src)}, sai ${x.bad} lần${x.last === 'ok' ? ', lần gần nhất đã đúng' : ''}</small><div class="t" lang="zh-Hans">${math(x.q.question)}</div></li>`).join('')}</ul>` : '<p class="note">Chưa sai câu nào ở dạng này.</p>'}</div></details></li>`;
+  }).join('');
+  $('wrongacts').innerHTML = sum.wrong.length ? '<button class="btn main" data-mode="wrong">Luyện lại câu sai</button><button class="btn" data-mode="topics">Luyện hai dạng yếu nhất</button>' : '';
+  const recent = [...sum.log].reverse();
+  $('logpanel').hidden = !recent.length;
+  $('log').innerHTML = (fullLog ? recent : recent.slice(0, 6)).map(r => { const x = result(r);
+    return `<li><a href="#review-${r.start}"><b>${esc(getExam(r).title)}</b><strong class="num">${x.ok}/${x.all}</strong><small>${when(r.start)}</small></a></li>`; }).join('');
+  $('more').hidden = recent.length <= 6;
+  $('more').textContent = fullLog ? 'Thu gọn' : `Xem tất cả ${recent.length} bài`;
+  drawChart(sum.log);
+}
+function drawChart(log) {
+  const from = period ? Date.now() - period * DAY : 0;
+  const rows = log.map((r, i) => ({r, n: i + 1, ...result(r)})).filter(x => x.r.start >= from);
+  const full = rows.filter(x => !x.r.items), last = full.at(-1), diff = full.length > 1 ? Math.round((last.score - full[0].score) * 10) / 10 : null;
+  $('facts').innerHTML = [['Điểm gần nhất', last ? num(last.score) + '%' : '–'], ['So với lần đầu', diff === null ? '–' : (diff > 0 ? '+' : '') + num(diff)], ['Số lần làm đề', full.length]]
+    .map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+  chart?.destroy(); chart = null;
+  const ready = rows.length && window.Chart;
+  $('chartbox').hidden = !ready; $('chartblank').hidden = !!ready; $('chartnote').textContent = '';
+  if (!ready) {
+    $('chartblank').innerHTML = !log.length ? '<b>Biểu đồ sẽ hiện sau bài đầu tiên</b><p>Nộp một bài để xem điểm của bạn ở đây.</p><a class="btn main" href="#practice">Chọn đề</a>'
+      : !rows.length ? '<b>Không có bài nào trong khoảng này</b><p>Chọn khoảng dài hơn để xem điểm cũ.</p>'
+      : '<b>Chưa tải được biểu đồ</b><p>Hãy kiểm tra kết nối mạng rồi tải lại trang. Kết quả của bạn vẫn còn nguyên.</p>';
+    return;
+  }
+  const again = rows.some(x => x.r.items);
+  $('chartnote').textContent = 'Điểm là tỉ lệ câu trả lời đúng.' + (again ? ' Các số phía trên chỉ tính đề đầy đủ.' : '');
+  $('chart').setAttribute('aria-label', 'Biểu đồ đường điểm số: ' + rows.map(x => `${getExam(x.r).title}, ${shortDay(x.r.start)}, ${num(x.score)}%`).join('; '));
+  // Canvas cannot read light-dark(), so take the computed colour from a real element
+  const probe = $('chartbox'), color = v => { probe.style.color = `var(${v})`; const c = getComputedStyle(probe).color; probe.style.color = ''; return c; };
+  const blue = color('--blue'), mid = color('--mid'), soft = color('--soft'), line = color('--line'), panel = color('--panel'), ink = color('--ink');
+  const font = {family: '"Be Vietnam Pro",system-ui,sans-serif', size: 13};
+  const set = (label, pick, c, pointStyle, borderDash) => ({label, data: rows.map(x => pick(x) ? x.score : null), borderColor: c, backgroundColor: c, pointStyle, borderDash,
+    borderWidth: 2.5, pointRadius: 5, pointHoverRadius: 7, pointBorderColor: panel, pointBorderWidth: 1.5, spanGaps: true, tension: 0, clip: false});
+  chart = new Chart($('chart'), {
+    type: 'line',
+    data: {labels: rows.map(x => shortDay(x.r.start)), datasets: [
+      ...(full.length ? [set('Đề đầy đủ', x => !x.r.items, blue, 'circle', [])] : []), ...(again ? [set('Bài luyện', x => x.r.items, mid, 'rectRot', [6, 5])] : [])]},
+    options: {responsive: true, maintainAspectRatio: false, animation: false, interaction: {mode: 'nearest', axis: 'x', intersect: false},
+      scales: {y: {min: 0, max: 100, ticks: {stepSize: 25, color: soft, font, callback: v => v + '%'}, grid: {color: line}, border: {display: false}},
+        x: {offset: true, ticks: {color: soft, font, maxRotation: 0, autoSkipPadding: 14}, grid: {display: false}, border: {color: line}}},
+      plugins: {legend: {display: again, align: 'start', labels: {color: ink, font: {...font, size: 14}, usePointStyle: true, boxHeight: 8}},
+        tooltip: {backgroundColor: ink, titleColor: panel, bodyColor: panel, titleFont: font, bodyFont: font, padding: 10, displayColors: false,
+          callbacks: {title: a => getExam(rows[a[0].dataIndex].r).title, label: c => { const x = rows[c.dataIndex]; return [`${num(x.score)}% (đúng ${x.ok}/${x.all} câu)`, when(x.r.start)]; }}}}}
+  });
+}
+
+function drawReview(rec) {
+  shown = rec;
+  const e = getExam(rec), qs = e.questions, n = {ok: 0, bad: 0, none: 0}, word = {ok: 'Đúng', bad: 'Sai', none: 'Bỏ trống'};
+  qs.forEach(q => n[verdict(q, rec)]++);
+  $('resname').textContent = e.title; $('when').textContent = when(rec.start);
+  $('late').hidden = !rec.auto; $('unsaved').hidden = n.none < qs.length;
+  $('score').innerHTML = `${n.ok}<span>/${qs.length}</span>`;
+  $('resfacts').innerHTML = [['Câu sai', n.bad], ['Bỏ trống', n.none], ['Thời gian làm', mmss(Math.floor((rec.end - rec.start) / 1000))]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+  $('resgrid').innerHTML = qs.map(q => `<button class="${verdict(q, rec)}" data-go="r${q.id}" aria-label="Câu ${q.id}, ${word[verdict(q, rec)]}">${q.id}</button>`).join('');
+  $('reviewlist').innerHTML = qs.map(q => {
+    const v = verdict(q, rec), mine = rec.answers[q.id];
+    return `<article class="q" id="r${q.id}" data-v="${v}"><h2>Câu ${q.id}<span class="state ${v}">${word[v]}</span><small>${esc(rec.items ? q.src + ', ' + q.topic : q.topic)}</small></h2>
+      <div class="ask" lang="zh-Hans">${math(q.question)}</div><div class="opts">${L.map(k => {
+        const right = k === q.answer, wrong = k === mine && !right, note = right ? (k === mine ? 'Bạn chọn đúng' : 'Đáp án đúng') : wrong ? 'Bạn đã chọn' : '';
+        return `<div class="opt ${right ? 'ok' : wrong ? 'bad' : ''}"><b>${k}</b><span class="t" lang="zh-Hans">${math(q.options[k])}</span>${note && `<em>${note}</em>`}</div>`; }).join('')}</div></article>`;
+  }).join('');
+  applyFilter();
+}
+function applyFilter() {
+  let seen = 0;
+  for (const a of $('reviewlist').children) { a.hidden = filter === 'miss' && a.dataset.v === 'ok'; seen += !a.hidden; }
+  $('empty').hidden = seen > 0;
+  all('[data-filter]').forEach(b => b.setAttribute('aria-pressed', b.dataset.filter === filter));
+}
+
+/* ---------- Routing by hash, so Back and reload work ---------- */
+function route(first) {
+  clearInterval(ticker);
+  let [name, id] = location.hash.slice(1).split('-');
+  const pub = ['home', 'about', 'signup', 'login'], priv = ['practice', 'results', 'test', 'review'];
+  const jump = h => location.replace('#' + h);
+  if (!pub.includes(name) && !priv.includes(name)) name = first && user ? 'practice' : 'home';
+  if (priv.includes(name) && !user) return jump('login');
+  if ((name === 'signup' || name === 'login') && user) return jump('practice');
+  loadCur();
+  if (cur && Date.now() >= deadline()) return finish(true);
+  if (name === 'test' && !cur) return jump('practice');
+  const rec = name === 'review' && (readLog().find(r => r.start === +id) || (unsaved?.start === +id ? unsaved : null));
+  if (name === 'review' && !rec) return jump('results');
+
+  all('[data-view]').forEach(v => v.hidden = v.dataset.view !== name);
+  $('site').hidden = !pub.includes(name); $('app').hidden = !priv.includes(name) || name === 'test';
+  const tab = name === 'review' ? 'results' : name;
+  all('.bar nav a, .tabs a').forEach(a => a.hash === '#' + tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  drawAccount(); $('sheet').classList.remove('show');
+  if (priv.includes(name) && name !== 'test') {
+    const sum = summary(); drawStreak(sum.log);
+    if (name === 'practice') drawPractice(sum);
+    if (name === 'results') drawResults(sum);
+    if (name === 'review') drawReview(rec);
+  }
+  if (name === 'test') drawTest();
+  if (cur && (name === 'test' || name === 'practice')) { tick(); ticker = setInterval(tick, 250); }
+  scrollTo(0, 0);
+  if (!first) [...all('h1')].find(h => h.offsetParent)?.focus({preventScroll: true});
+}
+addEventListener('hashchange', () => route());
+
+document.addEventListener('click', e => {
+  all('.acc details[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; });
+  const b = e.target.closest('button');
+  if (!b) return;
+  const d = b.dataset;
+  if (d.exam) begin({exam: d.exam});
+  else if (d.skill) startPractice('skill', d.skill);
+  else if (d.mode) startPractice(d.mode);
+  else if (d.at) goTo(+d.at);
+  else if ('logout' in d) { user = null; cur = null; unsaved = null; put(USER, null); location.hash = 'home'; if (location.hash === '#home') route(); }
+  else if (d.filter) { filter = d.filter; applyFilter(); }
+  else if (d.go) { if ($(d.go).hidden) { filter = 'all'; applyFilter(); } $(d.go).scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { all('.acc details[open]').forEach(d => d.open = false); $('sheet').classList.remove('show'); } });
+$('question').addEventListener('change', e => { cur.answers[exam.questions[cur.at].id] = e.target.value; saveCur(); mark(); });
+$('prev').onclick = () => goTo(cur.at - 1);
+$('next').onclick = () => cur.at === exam.questions.length - 1 ? submit() : goTo(cur.at + 1);
+$('submit').onclick = submit;
+$('sheetopen').onclick = () => $('sheet').classList.add('show');
+$('sheetclose').onclick = () => $('sheet').classList.remove('show');
+$('askno').onclick = () => $('ask').close();
+$('askyes').onclick = () => { $('ask').close(); yes(); };
+$('retry').onclick = () => { const {start, end, auto, answers, ...spec} = shown; begin(spec); };
+$('period').onchange = e => { period = +e.target.value; drawChart(readLog()); };
+$('more').onclick = () => { fullLog = !fullLog; drawResults(summary()); };
+const redraw = () => { if (user && location.hash === '#results') drawChart(readLog()); };
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change', redraw);
+new MutationObserver(redraw).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+
+// Decorative answer sheet, not the real answers
+$('bubbles').innerHTML = Array.from({length: 60}, (_, i) => `<span>${L.map((k, j) => `<i${j === (i * 7 + (i >> 2)) % 4 ? ' class="f"' : ''}>${k}</i>`).join('')}</span>`).join('');
+const main = EXAMS.find(e => e.topics?.length);
+$('share').innerHTML = main.topics.map(t => { const n = t.to - t.from + 1; return `<div><dt>${esc(t.name)}</dt><dd class="num">${plural(n, 'câu')}</dd><dd class="note">${esc(t.note)}</dd><span style="--w:${n / main.questions.length * 100}%"></span></div>`; }).join('');
+$('nomath').hidden = !!window.katex;
+route(true);
+}
+</script>
+</body>
+</html>
